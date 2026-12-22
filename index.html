@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV와 대화하기 — Google AI Studio(Gemini)로 만든 AI 데이터 분석가</title>
+<meta name="description" content="CSV 파일을 올리고 한국어로 질문하면 Gemini가 데이터 분석가처럼 답하고, 막대·선·원·산점도 차트를 원본 데이터로 정확히 계산해 그려 주는 무료 웹앱. 서버 없이 브라우저에서 동작.">
+<meta name="keywords" content="CSV 분석, 엑셀 데이터 분석, AI 데이터 분석, 자연어 질의, 차트 자동 생성, Google AI Studio, Gemini API, chat with csv, data analyst AI">
+<link rel="canonical" href="https://djai32521.github.io/Chat_With_CSV/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CSV와 대화하기 — Gemini AI 데이터 분석가">
+<meta property="og:description" content="CSV 업로드 → 자연어 질문 → 답변 + 정확한 차트 + 인사이트. 무료, 설치 없음.">
+<meta property="og:url" content="https://djai32521.github.io/Chat_With_CSV/">
+<meta property="og:image" content="https://djai32521.github.io/Chat_With_CSV/og.png">
+<meta name="theme-color" content="#4338ca">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"CSV와 대화하기 (Chat with CSV)","url":"https://djai32521.github.io/Chat_With_CSV/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"Google AI Studio의 Gemini API 구조화 출력으로 CSV 데이터에 자연어로 질문하고 차트와 인사이트를 받는 웹앱"}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">📊</span><div><b data-i18n="appName">CSV와 대화하기</b><small data-i18n="tagline">Google AI Studio · Gemini AI 데이터 분석가</small></div></div>
+  <div class="tools">
+    <button id="langBtn" class="ghost" aria-label="language">EN</button>
+    <button id="keyBtn" class="ghost" data-i18n="apiKey">API 키</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="heroTitle">CSV를 올리고 <em>그냥 물어보세요.</em></h1>
+    <p data-i18n="heroSub"></p>
+  </section>
+
+  <div class="layout">
+    <div class="left">
+      <section class="card drop" id="drop">
+        <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+        <div class="dropIn">
+          <div class="big">🗂️</div>
+          <b data-i18n="dropTitle">CSV 파일을 끌어다 놓거나 클릭하세요</b>
+          <span data-i18n="dropSub"></span>
+          <div class="row">
+            <button id="pickBtn" class="primary" data-i18n="pick">CSV 선택</button>
+            <button id="demoBtn" class="ghost" data-i18n="demo">샘플 데이터로 체험</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="dataCard" hidden>
+        <div class="head">
+          <div><h3 data-i18n="dataset">데이터셋</h3><div id="dsMeta" class="muted small"></div></div>
+          <button id="newBtn" class="ghost sm" data-i18n="newFile">다른 파일</button>
+        </div>
+        <h4 data-i18n="profile">열 프로필</h4>
+        <div id="profile" class="profile"></div>
+        <h4 data-i18n="preview">미리보기</h4>
+        <div class="tablewrap"><table id="preview" class="tbl"></table></div>
+      </section>
+
+      <section class="card" id="reportCard" hidden>
+        <div class="head">
+          <h3 data-i18n="report">AI 데이터 요약</h3>
+          <button id="reportBtn" class="primary sm" data-i18n="genReport">요약 생성</button>
+        </div>
+        <div id="report" class="report muted" data-i18n="reportEmpty"></div>
+      </section>
+    </div>
+
+    <section class="card chat">
+      <div class="head">
+        <h3 data-i18n="chat">AI 데이터 분석가</h3>
+        <button id="clearChat" class="ghost sm" data-i18n="clearChat">대화 지우기</button>
+      </div>
+      <div id="msgs" class="msgs"></div>
+      <div class="sugg"><span class="muted small" data-i18n="suggest">추천 질문</span><div id="chips" class="chips"></div></div>
+      <form id="askForm" class="ask">
+        <input id="q" autocomplete="off">
+        <button class="primary" data-i18n="ask">질문하기</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span data-i18n="foot"></span>
+  <a href="https://github.com/djai32521/Chat_With_CSV" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<dialog id="keyDlg">
+  <form method="dialog">
+    <h3 data-i18n="keyTitle">Gemini API 키 설정</h3>
+    <p class="muted" data-i18n="keyHelp"></p>
+    <label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label>
+    <label><span data-i18n="model">모델</span><input id="modelIn" placeholder="gemini-2.5-flash"></label>
+    <div class="row end"><button value="cancel" class="ghost" data-i18n="cancel">취소</button><button id="keySave" value="ok" class="primary" data-i18n="save">저장</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
